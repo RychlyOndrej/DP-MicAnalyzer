@@ -1,0 +1,186 @@
+<UserControl x:Class="MicAnalyzer.Views.SessionManagerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:MicAnalyzer.ViewModels"
+             xmlns:models="clr-namespace:MicAnalyzer.Models">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#12122A" Padding="12,8">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="None" FontSize="10" Padding="8,2"
+                        Command="{Binding ClearSelectedSessionCommand}"
+                        ToolTip="Clear selected session"/>
+                <TextBlock Text="Sessions" FontWeight="SemiBold" FontSize="13"
+                           Foreground="{StaticResource TextSecondaryBrush}"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Sessions list -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Sessions}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:SessionViewModel}">
+                        <Border Margin="4,4,4,0" CornerRadius="6" Padding="10"
+                                BorderThickness="2"
+                                Background="#12122A">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BorderBrush" Value="Transparent"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Session name + color indicator + remove button -->
+                                <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                                    <Button DockPanel.Dock="Right" Content="✕" Width="22" Height="22"
+                                            Padding="0" FontSize="10"
+                                            Command="{Binding DataContext.RemoveSessionCommand,
+                                                RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip="Remove session"/>
+                                    <!-- Settings gear button -->
+                                    <Button DockPanel.Dock="Right" Content="⚙" Width="24" Height="22"
+                                            Padding="0" FontSize="12" Margin="0,0,4,0"
+                                            Command="{Binding OpenSettingsCommand}"
+                                            ToolTip="Processing settings"/>
+                                    <!-- Info button -->
+                                    <Button DockPanel.Dock="Right" Content="ℹ" Width="24" Height="22"
+                                            Padding="0" FontSize="12" Margin="0,0,4,0"
+                                            Command="{Binding OpenInfoCommand}"
+                                            ToolTip="Session info – files and parameters"/>
+                                    <CheckBox DockPanel.Dock="Right" IsChecked="{Binding IsVisible}"
+                                              VerticalAlignment="Center" Margin="0,0,6,0"
+                                              ToolTip="Show/hide in graphs"/>
+                                    <!-- Color dot -->
+                                    <Ellipse DockPanel.Dock="Left" Width="10" Height="10"
+                                             Margin="0,0,6,0" VerticalAlignment="Center">
+                                        <Ellipse.Fill>
+                                            <SolidColorBrush Color="{Binding ColorIndex,
+                                                Converter={StaticResource IndexToColorConverter}}"/>
+                                        </Ellipse.Fill>
+                                    </Ellipse>
+                                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                             BorderThickness="0" Background="Transparent"
+                                             FontWeight="SemiBold" FontSize="12"
+                                             Foreground="{StaticResource TextPrimaryBrush}"/>
+                                </DockPanel>
+
+                                <!-- Angle count + status -->
+                                <TextBlock Grid.Row="1" FontSize="11"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           Margin="0,0,0,2">
+                                    <Run Text="{Binding Angles.Count, Mode=OneWay}"/>
+                                    <Run Text=" angles · "/>
+                                    <Run Text="{Binding StatusMessage}"/>
+                                </TextBlock>
+
+                                <!-- Settings summary line -->
+                                <TextBlock Grid.Row="2" FontSize="10"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           Margin="0,0,0,2">
+                                    <Run Text="{Binding Method}"/>
+                                    <Run Text=" · "/>
+                                    <Run Text="{Binding Window}"/>
+                                    <Run Text=" · IR "/>
+                                    <Run Text="{Binding IrWindowMs, StringFormat={}{0:F0} ms}"/>
+                                </TextBlock>
+
+                                <!-- Dirty warning badge -->
+                                <Border Grid.Row="3" Background="#3A2200" BorderBrush="#FF8C00"
+                                        BorderThickness="1" CornerRadius="3" Padding="6,3"
+                                        Margin="0,2,0,2"
+                                        Visibility="{Binding SettingsDirty, Converter={StaticResource BoolVis}}">
+                                    <TextBlock FontSize="10" Foreground="#FFD580"
+                                               Text="⚠ Settings changed – reprocess to update"/>
+                                </Border>
+
+                                <!-- Progress -->
+                                <StackPanel Grid.Row="4" Margin="0,4,0,0"
+                                            Visibility="{Binding IsProcessing, Converter={StaticResource BoolVis}}">
+                                    <ProgressBar Value="{Binding Progress}" Maximum="100" Height="4"/>
+                                    <TextBlock Text="{Binding ProgressText}" FontSize="10"
+                                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                </StackPanel>
+
+                                <!-- Angle toggles – visible only after processing -->
+                                <StackPanel Grid.Row="5" Margin="0,6,0,0"
+                                            Visibility="{Binding IsProcessed, Converter={StaticResource BoolVis}}">
+                                    <!-- Header + All/Some/None -->
+                                    <DockPanel Margin="0,0,0,3">
+                                        <TextBlock Text="Angles:" FontSize="10" VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                                            <Button Content="All" FontSize="10" Padding="5,1" Margin="0,0,3,0"
+                                                    Command="{Binding SelectAllAnglesCommand}"/>
+                                            <Button Content="Some" FontSize="10" Padding="5,1" Margin="0,0,3,0"
+                                                    ToolTip="Select up to 5 evenly distributed angles"
+                                                    Command="{Binding SelectSomeAnglesCommand}"/>
+                                            <Button Content="None" FontSize="10" Padding="5,1"
+                                                    Command="{Binding SelectNoAnglesCommand}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <!-- Angle chips with WAV metadata tooltip -->
+                                    <ItemsControl ItemsSource="{Binding Angles}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel Orientation="Horizontal"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:AngleMeasurementViewModel}">
+                                                <CheckBox IsChecked="{Binding IsSelected}"
+                                                          Content="{Binding Label}"
+                                                          FontSize="10" Margin="0,1,6,1"
+                                                          Foreground="{StaticResource TextSecondaryBrush}">
+                                                    <CheckBox.ToolTip>
+                                                        <ToolTip>
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding FileName}"
+                                                                           FontWeight="SemiBold" FontSize="11"
+                                                                           Margin="0,0,0,3"/>
+                                                                <TextBlock Text="{Binding WavInfoSummary}"
+                                                                           FontSize="11"
+                                                                           Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                            </StackPanel>
+                                                        </ToolTip>
+                                                    </CheckBox.ToolTip>
+                                                </CheckBox>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+
+                            </Grid>
+
+                            <!-- Make whole card clickable to select -->
+                            <Border.InputBindings>
+                                <MouseBinding MouseAction="LeftClick"
+                                              Command="{Binding DataContext.SelectSessionCommand,
+                                                  RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                              CommandParameter="{Binding}"/>
+                            </Border.InputBindings>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

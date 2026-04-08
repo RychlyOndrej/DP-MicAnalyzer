@@ -1,0 +1,39 @@
+<UserControl x:Class="MicAnalyzer.Views.PhaseView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sp="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="4"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Phase -->
+        <Grid Grid.Row="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Border Grid.Row="0" Background="#0D0D1F" Padding="10,4">
+                <TextBlock Text="Phase (&#176;)" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+            </Border>
+            <sp:WpfPlot Grid.Row="1" x:Name="PhasePlot"/>
+        </Grid>
+
+        <GridSplitter Grid.Row="1" Height="4" HorizontalAlignment="Stretch"
+                      Background="{StaticResource BorderBrush2}"/>
+
+        <!-- Group Delay -->
+        <Grid Grid.Row="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Border Grid.Row="0" Background="#0D0D1F" Padding="10,4">
+                <TextBlock Text="Group Delay (ms)" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+            </Border>
+            <sp:WpfPlot Grid.Row="1" x:Name="GdPlot"/>
+        </Grid>
+    </Grid>
+</UserControl>

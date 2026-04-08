@@ -1,0 +1,110 @@
+﻿<UserControl x:Class="MicAnalyzer.Views.SpectrogramView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sp="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
+             xmlns:vm="clr-namespace:MicAnalyzer.ViewModels">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Control bar -->
+        <Border Grid.Row="0" Background="#0D0D1F" Padding="10,6"
+                BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,0,0,1">
+            <WrapPanel Orientation="Horizontal" ItemHeight="26">
+
+                <!-- Session + Angle pickers -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                    <TextBlock Text="Session:" VerticalAlignment="Center"
+                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,6,0"/>
+                    <ComboBox x:Name="SessionCombo" Width="160" FontSize="11" VerticalAlignment="Center"
+                              ItemsSource="{Binding Sessions}"
+                              DisplayMemberPath="Name"
+                              SelectionChanged="SessionCombo_SelectionChanged"/>
+
+                    <TextBlock Text="Angle:" VerticalAlignment="Center"
+                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="16,0,6,0"/>
+                    <ComboBox x:Name="AngleCombo" Width="80" FontSize="11" VerticalAlignment="Center"
+                              DisplayMemberPath="Label"
+                              SelectionChanged="AngleCombo_SelectionChanged"/>
+                </StackPanel>
+
+                <!-- STFT quality -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                    <TextBlock Text="STFT:" VerticalAlignment="Center"
+                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,6,0"
+                               ToolTip="Rozlišení spectrogramu: vyšší FFT = lepší frekvenční rozlišení, nižší hop = lepší časové rozlišení"/>
+                    <TextBlock Text="FFT" VerticalAlignment="Center"
+                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,0,4,0"/>
+                    <ComboBox x:Name="FftSizeCombo" Width="86" FontSize="11" VerticalAlignment="Center"
+                              SelectionChanged="FftSizeCombo_SelectionChanged"
+                              ToolTip="FFT velikost (vyšší = jemnější frekvenční rozlišení)">
+                        <ComboBoxItem Content="1024" Tag="1024"/>
+                        <ComboBoxItem Content="2048" Tag="2048"/>
+                        <ComboBoxItem Content="4096" Tag="4096"/>
+                        <ComboBoxItem Content="8192" Tag="8192"/>
+                    </ComboBox>
+                    <TextBlock Text="Hop" VerticalAlignment="Center"
+                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="10,0,4,0"/>
+                    <ComboBox x:Name="HopSizeCombo" Width="80" FontSize="11" VerticalAlignment="Center"
+                              SelectionChanged="HopSizeCombo_SelectionChanged"
+                              ToolTip="Krok mezi FFT okny (nižší = jemnější časové rozlišení)">
+                        <ComboBoxItem Content="64" Tag="64"/>
+                        <ComboBoxItem Content="128" Tag="128"/>
+                        <ComboBoxItem Content="256" Tag="256"/>
+                        <ComboBoxItem Content="512" Tag="512"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- Value scale -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                    <TextBlock Text="Scale:" VerticalAlignment="Center"
+                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,6,0"/>
+                    <ComboBox x:Name="ValueScaleCombo" Width="106" FontSize="11" VerticalAlignment="Center"
+                              SelectionChanged="ValueScaleCombo_SelectionChanged">
+                        <ComboBoxItem Content="Normalized" Tag="Normalized"/>
+                        <ComboBoxItem Content="dB" Tag="Db"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- dB floor -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                    <TextBlock Text="Floor:" VerticalAlignment="Center"
+                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,4,0"
+                               ToolTip="Minimum dB level mapped to the bottom of the colormap"/>
+                    <TextBox x:Name="FloorBox" Width="52" FontSize="11" VerticalAlignment="Center"
+                             Text="-80" ToolTip="dB floor (e.g. -80)"
+                             LostFocus="FloorBox_LostFocus"
+                             KeyDown="FloorBox_KeyDown"/>
+                    <TextBlock Text="dB" VerticalAlignment="Center" Margin="4,0,0,0"
+                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="11"/>
+                </StackPanel>
+
+                <!-- Colormap -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                    <TextBlock Text="Colormap:" VerticalAlignment="Center"
+                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,6,0"/>
+                    <ComboBox x:Name="ColormapCombo" Width="110" FontSize="11" VerticalAlignment="Center"
+                              SelectionChanged="ColormapCombo_SelectionChanged"/>
+                </StackPanel>
+
+                <!-- Frequency axis scale -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                    <TextBlock Text="Freq axis:" VerticalAlignment="Center"
+                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,6,0"/>
+                    <ComboBox x:Name="FreqScaleCombo" Width="76" FontSize="11" VerticalAlignment="Center"
+                              SelectionChanged="FreqScaleCombo_SelectionChanged">
+                        <ComboBoxItem Content="Lin" Tag="Linear"/>
+                        <ComboBoxItem Content="Log" Tag="Log"/>
+                    </ComboBox>
+                </StackPanel>
+
+            </WrapPanel>
+        </Border>
+
+        <!-- ScottPlot spectrogram -->
+        <sp:WpfPlot Grid.Row="1" x:Name="SpectroPlot"/>
+    </Grid>
+</UserControl>

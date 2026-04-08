@@ -1,0 +1,253 @@
+<Window x:Class="MicAnalyzer.Views.SessionInfoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:MicAnalyzer.ViewModels"
+        Title="Session Info"
+        Width="480" Height="520"
+        MinHeight="300"
+        ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="32"
+                      ResizeBorderThickness="5"
+                      GlassFrameThickness="0,0,0,1"
+                      UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"/>
+        <Style TargetType="TextBox"   BasedOn="{StaticResource {x:Type TextBox}}"/>
+        <Style TargetType="Button"    BasedOn="{StaticResource {x:Type Button}}"/>
+
+        <Style x:Key="CaptionCloseBtn" TargetType="Button">
+            <Setter Property="Background"      Value="Transparent"/>
+            <Setter Property="Foreground"      Value="{StaticResource TextSecondaryBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Width"           Value="40"/>
+            <Setter Property="Height"          Value="32"/>
+            <Setter Property="FontSize"        Value="12"/>
+            <Setter Property="Cursor"          Value="Arrow"/>
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#C42B1C"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#8B1A10"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize"   Value="10"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+            <Setter Property="Margin"     Value="0,0,0,2"/>
+        </Style>
+
+        <Style x:Key="FieldValue" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="IsReadOnly"        Value="True"/>
+            <Setter Property="Background"        Value="#0D0D1F"/>
+            <Setter Property="BorderThickness"   Value="0"/>
+            <Setter Property="Padding"           Value="0"/>
+            <Setter Property="FontSize"          Value="12"/>
+            <Setter Property="TextWrapping"      Value="Wrap"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Disabled"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="32"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Dark title bar -->
+        <Border Grid.Row="0" Background="#0A0A18"
+                BorderBrush="{StaticResource BorderBrush2}"
+                BorderThickness="0,0,0,1">
+            <DockPanel>
+                <Button DockPanel.Dock="Right"
+                        Style="{StaticResource CaptionCloseBtn}"
+                        Content="&#x2715;"
+                        Click="CloseButton_Click"/>
+                <TextBlock Text="{Binding Name, StringFormat='ℹ  {0}'}"
+                           Foreground="{StaticResource TextSecondaryBrush}"
+                           FontSize="12" FontFamily="Segoe UI"
+                           VerticalAlignment="Center"
+                           Margin="12,0,0,0"
+                           IsHitTestVisible="False"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Content -->
+        <Border Grid.Row="1" Background="{StaticResource BgDarkBrush}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20,16,20,16">
+                <StackPanel>
+
+                    <!-- Session heading -->
+                    <TextBlock Text="{Binding Name}"
+                               FontSize="15" FontWeight="SemiBold"
+                               Foreground="{StaticResource AccentBlueBrush}"
+                               Margin="0,0,0,14"/>
+
+                    <!-- Folder path -->
+                    <TextBlock Text="Source folder" Style="{StaticResource FieldLabel}"/>
+                    <TextBox   Text="{Binding Session.FolderPath, Mode=OneWay}"
+                               Style="{StaticResource FieldValue}"
+                               Margin="0,0,0,14"/>
+
+                    <!-- Processing parameters -->
+                    <Border Background="#12122A" CornerRadius="4" Padding="12,10" Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Column="0" Grid.Row="0" Style="{StaticResource FieldLabel}" Text="Method"/>
+                            <TextBlock Grid.Column="0" Grid.Row="1" FontSize="12"
+                                       Text="{Binding Method}" Margin="0,0,0,8"/>
+
+                            <TextBlock Grid.Column="1" Grid.Row="0" Style="{StaticResource FieldLabel}" Text="Window"/>
+                            <TextBlock Grid.Column="1" Grid.Row="1" FontSize="12"
+                                       Text="{Binding Window}" Margin="0,0,0,8"/>
+
+                            <TextBlock Grid.Column="0" Grid.Row="2" Style="{StaticResource FieldLabel}" Text="IR window"/>
+                            <TextBlock Grid.Column="0" Grid.Row="3" FontSize="12">
+                                <Run Text="{Binding IrWindowMs, StringFormat={}{0:F0} ms}"/>
+                                <Run Text=" "/>
+                                <Run Text="(auto)" Foreground="{StaticResource TextSecondaryBrush}"
+                                     FontSize="10">
+                                    <Run.Style>
+                                        <Style TargetType="Run">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IrWindowAuto}" Value="False">
+                                                    <Setter Property="Text" Value="(manual)"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Run.Style>
+                                </Run>
+                            </TextBlock>
+
+                            <TextBlock Grid.Column="1" Grid.Row="2" Style="{StaticResource FieldLabel}" Text="Display offset"/>
+                            <TextBlock Grid.Column="1" Grid.Row="3" FontSize="12">
+                                <Run Text="{Binding DisplayOffsetDb, StringFormat={}{0:F1}}"/>
+                                <Run Text=" dB"/>
+                            </TextBlock>
+                        </Grid>
+                    </Border>
+
+                    <!-- Angles heading -->
+                    <DockPanel Margin="0,0,0,6">
+                        <TextBlock Text="{Binding Angles.Count, StringFormat='Angles ({0})'}"
+                                   FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center"/>
+                    </DockPanel>
+
+                    <!-- Angles table -->
+                    <ItemsControl ItemsSource="{Binding Angles}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:AngleMeasurementViewModel}">
+                                <Border Background="#12122A" CornerRadius="3"
+                                        Margin="0,0,0,3" Padding="10,7">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="40"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Angle -->
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding Label}"
+                                                   FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource AccentBlueBrush}"
+                                                   VerticalAlignment="Center"/>
+
+                                        <!-- File info -->
+                                        <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                            <!-- Measurement file -->
+                                            <TextBlock Text="{Binding FileName}"
+                                                       FontSize="11"
+                                                       Foreground="{StaticResource TextPrimaryBrush}"/>
+                                            <TextBlock Text="{Binding WavInfoSummary}"
+                                                       FontSize="10"
+                                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            <TextBlock Text="{Binding FftInfo}"
+                                                       FontSize="10"
+                                                       Foreground="{StaticResource AccentBlueBrush}"
+                                                       Margin="0,2,0,0"
+                                                       Visibility="{Binding HasResult, Converter={StaticResource BoolVis}}"/>
+
+                                            <!-- Reference file – only when present -->
+                                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0"
+                                                        Visibility="{Binding HasReference, Converter={StaticResource BoolVis}}">
+                                                <TextBlock Text="ref: "
+                                                           FontSize="10" FontStyle="Italic"
+                                                           Foreground="{StaticResource AccentBlueBrush}"/>
+                                                <TextBlock Text="{Binding ReferenceFileName}"
+                                                           FontSize="10"
+                                                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding ReferenceWavInfoSummary}"
+                                                       FontSize="10" Margin="26,0,0,0"
+                                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                                       Visibility="{Binding HasReference, Converter={StaticResource BoolVis}}"/>
+
+                                            <!-- No reference notice -->
+                                            <TextBlock Text="no reference – direct FFT only"
+                                                       FontSize="10" FontStyle="Italic"
+                                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                                       Margin="0,4,0,0"
+                                                       Visibility="{Binding HasReference,
+                                                           Converter={StaticResource InverseBoolToVisConverter}}"/>
+                                        </StackPanel>
+
+                                        <!-- Has result indicator -->
+                                        <TextBlock Grid.Column="2"
+                                                   VerticalAlignment="Center"
+                                                   FontSize="10" Margin="8,0,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                    <Setter Property="Text"       Value="✓ processed"/>
+                                                    <Setter Property="Foreground" Value="#7FE0A0"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasResult}" Value="False">
+                                                            <Setter Property="Text"       Value="not processed"/>
+                                                            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</Window>
